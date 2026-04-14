@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>HDFC Loan Services</title>
+
+<link rel="icon" type="image/png" href="logo.png">
+
+<style>
+
+/* BODY */
+body {
+  margin: 0;
+  font-family: Arial;
+  background: #eef2f7;
+}
+
+/* 🔥 BACKGROUND BANNER */
+body::before {
+  content: "";
+  position: fixed;
+  top: 60px;
+  left: 0;
+  width: 100%;
+  height: calc(100% - 60px);
+  background: url('banner.png') no-repeat center;
+  background-size: cover;
+  opacity: 0.25;
+  z-index: 0;
+}
+
+/* CONTENT ABOVE */
+.container {
+  position: relative;
+  z-index: 1;
+}
+
+/* HEADER */
+.header {
+  background: linear-gradient(90deg, #003a8f, #0052cc);
+  color: white;
+  padding: 12px;
+  display: flex;
+  align-items: center;
+}
+
+.header img {
+  height: 45px;
+  margin-right: 10px;
+}
+
+.title {
+  font-size: 16px;
+  font-weight: bold;
+}
+
+/* CONTAINER */
+.container {
+  padding: 10px;
+  max-width: 420px;
+  margin: auto;
+}
+
+/* GRID */
+.grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+/* CARD */
+.card {
+  background: #fff;
+  border-radius: 10px;
+  padding: 14px 10px 8px;
+  position: relative;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+}
+
+/* INPUT */
+.card input {
+  width: 100%;
+  border: none;
+  outline: none;
+  font-size: 14px;
+}
+
+/* LABEL */
+.card label {
+  position: absolute;
+  left: 10px;
+  top: 14px;
+  font-size: 12px;
+  color: #777;
+  transition: 0.3s;
+  background: white;
+  padding: 0 4px;
+}
+
+.card input:focus + label,
+.card input.has-value + label {
+  top: -6px;
+  font-size: 10px;
+  color: #003a8f;
+}
+
+/* BUTTON */
+.btn-group {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+button {
+  flex: 1;
+  padding: 10px;
+  border: none;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.calc { background:#003a8f; color:white; }
+.wa { background:#25D366; color:white; }
+.pdf { background:#ff5722; color:white; }
+
+/* RESULT */
+.result {
+  background: #fff;
+  padding: 14px;
+  border-radius: 10px;
+  margin-top: 12px;
+  line-height: 1.7;
+  box-shadow: 0 3px 10px rgba(0,0,0,0.08);
+  border-left: 4px solid #003a8f;
+}
+
+.result b {
+  color: #003a8f;
+}
+
+.result .green {
+  color: #0a8f2a;
+}
+
+.result .topup {
+  color: #ff5722;
+}
+
+/* ✅🔥 DESKTOP VIEW (Result Right Side) */
+@media (min-width: 768px) {
+
+  .container {
+    display: flex;
+    gap: 15px;
+    align-items: flex-start;
+    max-width: 1000px; /* थोड़ा बड़ा किया */
+  }
+
+  .grid,
+  .btn-group {
+    width: 55%;
+  }
+
+  .result {
+    width: 45%;
+    margin-top: 0;
+    position: sticky;
+    top: 70px;
+  }
+
+}
+
+/* ✅ MOBILE VIEW (Same as before) */
+@media (max-width: 767px) {
+  .container {
+    display: block;
+  }
+
+  .result {
+    width: 100%;
+    margin-top: 12px;
+    position: static;
+  }
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="header">
+  <img src="logo.png">
+  <div class="title">HDFC Loan Services</div>
+</div>
+
+<div class="container">
+
+<div style="width:100%;">
+<div class="grid">
+
+<div class="card">
+  <input id="loan" oninput="handleAmount(this)">
+  <label>Loan Amount</label>
+</div>
+
+<div class="card">
+  <input id="topup" oninput="handleAmount(this)">
+  <label>Top-Up Amount</label>
+</div>
+
+<div class="card"><input id="oldRate" oninput="toggleLabel(this)"><label>Current ROI</label></div>
+<div class="card"><input id="totalTenure" oninput="toggleLabel(this)"><label>Total Tenure</label></div>
+<div class="card"><input id="paidMonths" oninput="toggleLabel(this)"><label>EMI Paid</label></div>
+<div class="card"><input id="newRate" oninput="toggleLabel(this)"><label>New ROI</label></div>
+<div class="card"><input id="newTenure" oninput="toggleLabel(this)"><label>New Tenure</label></div>
+<div class="card"><input id="pf" oninput="toggleLabel(this)"><label>Charges %</label></div>
+
+</div>
+
+<div class="btn-group">
+  <button class="calc" onclick="calculate()">Calculate</button>
+  <button class="wa" onclick="share()">WhatsApp</button>
+  <button class="pdf" onclick="pdf()">Print</button>
+</div>
+</div>
+
+<div class="result" id="out"></div>
+
+</div>
+
+<script>
+
+let msg="";
+
+function handleAmount(input){
+  let value = input.value.replace(/,/g,'').replace(/\D/g,'');
+  if(value){
+    input.value = Number(value).toLocaleString('en-IN');
+    input.classList.add("has-value");
+  } else {
+    input.value="";
+    input.classList.remove("has-value");
+  }
+}
+
+function toggleLabel(input){
+  input.classList.toggle("has-value", input.value !== "");
+}
+
+function get(id){
+  return parseFloat(document.getElementById(id).value.replace(/,/g,'')) || 0;
+}
+
+function emi(P,R,N){
+  R=R/12/100;
+  return P*R*Math.pow(1+R,N)/(Math.pow(1+R,N)-1);
+}
+
+function outstanding(P,R,N,p){
+  R=R/12/100;
+  let e=emi(P,R*12*100,N);
+  return P*Math.pow(1+R,p)-(e*(Math.pow(1+R,p)-1)/R);
+}
+
+function calculate(){
+
+let loan=get("loan"),
+topup=get("topup"),
+oldR=get("oldRate"),
+t=get("totalTenure"),
+p=get("paidMonths"),
+newR=get("newRate"),
+newT=get("newTenure"),
+ch=get("pf");
+
+let oldEMI=Math.round(emi(loan,oldR,t));
+let out=Math.round(outstanding(loan,oldR,t,p));
+let oldTotal=oldEMI*(t-p);
+
+let charge=Math.round(out*ch/100);
+let newLoan=out+charge;
+
+let newEMI=Math.round(emi(newLoan,newR,newT));
+let newTotal=newEMI*newT;
+
+let newLoanTop=newLoan+topup;
+let newEMITop=Math.round(emi(newLoanTop,newR,newT));
+let newTotalTop=newEMITop*newT;
+
+let saving=oldTotal-newTotal;
+
+msg = `Hi Sir 🙏
+
+I checked your current loan and found a better option for you.
+
+Current EMI: ₹${oldEMI.toLocaleString('en-IN')}
+
+After shifting to HDFC:
+New EMI: ₹${newEMI.toLocaleString('en-IN')}
+
+You save every month: ₹${(oldEMI-newEMI).toLocaleString('en-IN')}
+Total saving: ₹${saving.toLocaleString('en-IN')}
+
+You can also take extra Top-Up amount
+EMI after Top-Up: ₹${newEMITop.toLocaleString('en-IN')}
+
+This means:
+✅ Lower EMI
+✅Extra money in hand
+✅ Overall saving
+
+If you want, I can help you process this easily 👍`;
+
+document.getElementById("out").innerHTML=`
+<b>Outstanding:</b> ₹${out.toLocaleString('en-IN')}<br>
+<b>Foreclosure Charges:</b> ₹${charge.toLocaleString('en-IN')}<br>
+<b>New Loan:</b> ₹${newLoan.toLocaleString('en-IN')}<br><br>
+
+<b>Old EMI:</b> ₹${oldEMI.toLocaleString('en-IN')}<br>
+<b>Old Total:</b> ₹${oldTotal.toLocaleString('en-IN')}<br><br>
+
+<b>New EMI:</b> ₹${newEMI.toLocaleString('en-IN')}<br>
+<b>New Total:</b> ₹${newTotal.toLocaleString('en-IN')}<br><br>
+
+<b class="topup">Top-Up EMI:</b> ₹${newEMITop.toLocaleString('en-IN')}<br>
+<b>Top-Up Total:</b> ₹${newTotalTop.toLocaleString('en-IN')}<br><br>
+
+<b class="green">Customer Benefit:</b> ₹${saving.toLocaleString('en-IN')}
+`;
+}
+
+function share(){
+  if(!msg){
+    alert("Pehle calculate karo");
+    return;
+  }
+
+  window.open("https://api.whatsapp.com/send?text=" + encodeURIComponent(msg), "_blank");
+}
+
+function pdf(){
+  window.print();
+}
+
+</script>
+
+</body>
+</html>
